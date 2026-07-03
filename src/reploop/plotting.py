@@ -200,7 +200,7 @@ def plot_robustness_region(xs, ys, occur, xlabel, ylabel, controls=None, out_pat
     fig, axes = plt.subplots(1, ncols, figsize=(6.2 * ncols, 4.8), squeeze=False)
     ax = axes[0, 0]
     sc = ax.tricontourf(xs, ys, occur, levels=12, cmap="RdBu_r")
-    fig.colorbar(sc, ax=ax, label="fraction of grid confirming R3 (aggregate<single)")
+    fig.colorbar(sc, ax=ax, label=r"R3 gap: aggregate $-$ single-loop $R_-$  (>0 $\Rightarrow$ milder)")
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title("E5 — robustness region")

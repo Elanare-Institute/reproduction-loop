@@ -1,0 +1,41 @@
+# E5 — robustness sweeps (-> R1-R4 region + topology controls).
+extends: base.yaml
+
+experiment:
+  name: e5_robustness
+  n_jobs: -1
+  sweep:
+    axes:
+      c_seed: [0.15, 0.25, 0.35, 0.45]
+      sigma_y: [0.02, 0.03, 0.04, 0.05]
+  control_topologies: [default4, all_to_all, chain, edu_not_central]
+  eval:                 # small per-point sub-runs
+    seeds: 12
+    t_end: 100.0
+    window: 200
+
+model:
+  n_loops: 4
+
+coupling:
+  topology: default4
+  c_seed: 0.30
+  c_peer: 0.10
+
+solver:
+  dt: 0.01
+
+run:
+  t_end: 120.0
+
+fast_overrides:
+  experiment:
+    sweep:
+      axes:
+        c_seed: [0.20, 0.40]
+        sigma_y: [0.03, 0.05]
+    control_topologies: [default4, edu_not_central]
+    eval:
+      seeds: 6
+      t_end: 60.0
+      window: 120

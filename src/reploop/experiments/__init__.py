@@ -19,6 +19,8 @@ def run_experiment(config: dict) -> dict:
         from .e3 import run
     elif name == "e4_asymmetry":
         from .e4 import run
+    elif name == "e5_robustness":
+        from .e5 import run
     elif name == "e6_reseeding":
         from .e6 import run
     else:
