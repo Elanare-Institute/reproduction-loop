@@ -1,0 +1,41 @@
+# E3 — coupled cascade (-> R3). 4-loop default topology, common R-ramp driver.
+extends: base.yaml
+
+experiment:
+  name: e3_cascade
+  driver: R            # R | b0
+  collapse_frac: 0.75  # aggregate collapse = >= this fraction of loops tipped
+  R_safe: 2.0          # subcritical-safe level for ratchet / point-of-no-return
+  R_sever: 0.6         # severance level (below the fold)
+
+model:
+  n_loops: 4
+
+coupling:
+  topology: default4
+  c_seed: 0.30
+  c_peer: 0.10
+
+solver:
+  dt: 0.01
+
+control:
+  schedule: ramp
+  R_start: 1.8
+  rate: 0.0045         # 1.8 -> ~0.9 over t_end; crosses single-loop fold mid-run
+  R_min: 0.5
+
+run:
+  t_end: 200.0
+  stochastic: true
+
+ensemble:
+  n_seeds: 100
+
+fast_overrides:
+  ensemble:
+    n_seeds: 8
+  run:
+    t_end: 80.0
+  control:
+    rate: 0.012

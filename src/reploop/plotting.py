@@ -119,3 +119,136 @@ def _tau_label(ind: dict) -> str:
 
 def _sig_color(ind: dict) -> str:
     return "C3" if (ind["kendall_tau"] > 0 and ind["p_value"] < 0.05) else "0.4"
+
+
+def plot_cascade(t, y_med, driver_t, driver_name, tip_times, names, agg, single,
+                 threshold=0.0, out_path="cascade.png"):
+    """E3: median carrier trajectories per loop + common driver, tip markers, and
+    the aggregate-vs-single-loop collapse threshold bar."""
+    y_med = np.asarray(y_med)
+    N = y_med.shape[1]
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(12, 4.6),
+                                   gridspec_kw={"width_ratios": [2.4, 1]})
+
+    for i in range(N):
+        ax0.plot(t, y_med[:, i], lw=1.6, label=names[i])
+        if np.isfinite(tip_times[i]):
+            ax0.axvline(tip_times[i], color=f"C{i}", ls=":", lw=1, alpha=0.6)
+    ax0.axhline(threshold, color="0.6", ls="--", lw=0.8)
+    ax0.set_xlabel("time")
+    ax0.set_ylabel("carrier $y$ (ensemble median)")
+    ax0.set_title("E3 — coupled cascade (one-way ratchet)")
+    ax0.legend(fontsize=8, loc="upper right")
+    axd = ax0.twinx()
+    axd.plot(t, driver_t, color="0.4", lw=1.2, ls="-.")
+    axd.set_ylabel(f"driver {driver_name}", color="0.4")
+    axd.grid(False)
+
+    labels = [f"single loop\n({driver_name}={single:.3f})",
+              f"aggregate\n({driver_name}={agg:.3f})" if agg is not None else "aggregate\n(n/a)"]
+    vals = [single, agg if agg is not None else 0]
+    ax1.bar(labels, vals, color=["0.6", "C3"])
+    ax1.set_ylabel(f"collapse threshold ({driver_name})")
+    ax1.set_title("milder driver collapses\nthe coupled system")
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+def plot_point_of_no_return(ks, cascade_sizes, critical_k, n_loops, out_path="ponr.png"):
+    """E3: final cascade size as a function of how many loops are force-severed."""
+    fig, ax = plt.subplots(figsize=(6, 4.2))
+    ax.plot(ks, cascade_sizes, "o-", color="C3")
+    ax.axhline(n_loops, color="0.6", ls="--", lw=0.8, label="all loops hollow")
+    if critical_k is not None:
+        ax.axvline(critical_k, color="C0", ls=":",
+                   label=f"point of no return: k*={critical_k}")
+    ax.set_xlabel("# loops force-severed (by out-degree)")
+    ax.set_ylabel("final cascade size (loops hollow)")
+    ax.set_title("E3 — point of no return")
+    ax.legend(fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+def plot_trigger_asymmetry(names, sizes, speeds, out_path="trigger.png"):
+    """E4: cascade size and speed as a function of which loop is severed."""
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(11, 4.4))
+    order = np.argsort(sizes)[::-1]
+    nm = [names[i] for i in order]
+    ax0.bar(nm, [sizes[i] for i in order], color="C3")
+    ax0.set_ylabel("cascade size (loops hollow)")
+    ax0.set_title("E4 — cascade size by trigger loop")
+    speeds_o = [speeds[i] for i in order]
+    ax1.bar(nm, speeds_o, color="C0")
+    ax1.set_ylabel("cascade speed (1 / time-to-final)")
+    ax1.set_title("cascade speed by trigger loop")
+    for ax in (ax0, ax1):
+        ax.tick_params(axis="x", rotation=20)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+def plot_robustness_region(xs, ys, occur, xlabel, ylabel, controls=None, out_path="region.png"):
+    """E5: region map of cascade occurrence over two swept axes, + control panel."""
+    ncols = 2 if controls else 1
+    fig, axes = plt.subplots(1, ncols, figsize=(6.2 * ncols, 4.8), squeeze=False)
+    ax = axes[0, 0]
+    sc = ax.tricontourf(xs, ys, occur, levels=12, cmap="RdBu_r")
+    fig.colorbar(sc, ax=ax, label="fraction of grid confirming R3 (aggregate<single)")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title("E5 — robustness region")
+    if controls:
+        axc = axes[0, 1]
+        names = list(controls)
+        axc.bar(names, [controls[k] for k in names], color=["C0", "C1", "C2", "C3"][: len(names)])
+        axc.set_ylabel("R4 education-widest margin")
+        axc.set_title("topology control:\nedu_not_central should weaken R4")
+        axc.tick_params(axis="x", rotation=15)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+def plot_reseeding(t, y_A, y_B, y_living, y_hollow, barrier, out_path="reseeding.png"):
+    """E6: R-restoration (A, stays hollow) vs reseeding (B, recovers)."""
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    ax.plot(t, y_A, color="C3", lw=1.8, label="A: R-restoration (R>R_c)")
+    ax.plot(t, y_B, color="C0", lw=1.8, label="B: reseeding (y0 across barrier)")
+    ax.axhline(y_living, color="0.6", ls="--", lw=0.8, label="living branch")
+    ax.axhline(y_hollow, color="0.6", ls=":", lw=0.8, label="hollow branch")
+    ax.axhline(barrier, color="0.4", ls="-.", lw=0.8, label="barrier")
+    ax.set_xlabel("time")
+    ax.set_ylabel("carrier $y$")
+    ax.set_title("E6 — restoring R fails; reseeding recovers")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path
+
+
+def plot_restart_cost(fit, R, out_path="restart_cost.png"):
+    """E6: restart transit time t* vs ln(y*/y0) — the log-scaling law."""
+    x = np.asarray(fit["x_log_ratio"])
+    y = np.asarray(fit["tstar"])
+    fig, ax = plt.subplots(figsize=(6, 4.4))
+    ax.plot(x, y, "o", color="C0", label="measured $t^*$")
+    xs = np.linspace(x.min(), x.max(), 50)
+    ax.plot(xs, fit["slope"] * xs + fit["intercept"], "-", color="C3",
+            label=f"fit: slope={fit['slope']:.2f}, $R^2$={fit['r2']:.3f}")
+    ax.set_xlabel(r"$\ln(y^*/y_0)$")
+    ax.set_ylabel("restart transit time $t^*$")
+    ax.set_title(f"E6 — restart cost $\\propto \\ln(y^*/y_0)$  (R={R})")
+    ax.legend(fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out_path)
+    plt.close(fig)
+    return out_path

@@ -15,6 +15,8 @@ def run_experiment(config: dict) -> dict:
         from .e1_hysteresis import run
     elif name == "e2_detection":
         from .e2_detection import run
+    elif name == "e3_cascade":
+        from .e3 import run
     else:
         raise ValueError(f"unknown experiment: {name!r}")
     return run(config)
