@@ -68,19 +68,28 @@ def splitting_a(R, params: ModelParams):
     return -params.alpha * (R - params.R_c)
 
 
-def bias_b(y, params: ModelParams):
-    """b_i = b0 + sum_j C_ij max(0, y*_j - y_j)."""
+def bias_b(y, params: ModelParams, b0=None):
+    """b_i = b0 + sum_j C_ij max(0, y*_j - y_j).
+
+    ``b0`` overrides the constant ``params.b0`` when given (a scalar or per-loop
+    array) — this is how the E3 b0-ramp driver enters.
+    """
+    base = params.b0 if b0 is None else b0
     deficit = jnp.maximum(0.0, params.y_star - y)  # (N,)
-    return params.b0 + params.C @ deficit
+    return base + params.C @ deficit
 
 
 # --------------------------------------------------------------------------- #
 # Drift / diffusion
 # --------------------------------------------------------------------------- #
-def drift(state: State, R, params: ModelParams) -> State:
-    """Deterministic RHS of the coupled system. Returns dState(dy, dx)."""
+def drift(state: State, R, params: ModelParams, b0=None) -> State:
+    """Deterministic RHS of the coupled system. Returns dState(dy, dx).
+
+    ``b0`` optionally overrides the baseline bias (per time step) for the
+    E3 baseline-bias driver.
+    """
     a = splitting_a(R, params)
-    b = bias_b(state.y, params)
+    b = bias_b(state.y, params, b0=b0)
     dy = -(state.y**3 + a * state.y + b) / params.tau
     dx = (state.y - state.x) / params.eps
     return State(y=dy, x=dx)
@@ -200,6 +209,16 @@ def make_R_schedule(control_cfg: dict, t: np.ndarray, n_loops: int) -> np.ndarra
         t0 = float(control_cfg["t0"])
         series = np.where(t < t0, R_high, R_low)
 
+    elif sched == "step_release":
+        # sever at t0 (R_high -> R_low), then relax at t1 (-> R_restore). Used for
+        # the ratchet / point-of-no-return / E6-A tests: does restoring R recover?
+        R_high = float(control_cfg["R_high"])
+        R_low = float(control_cfg["R_low"])
+        R_restore = float(control_cfg.get("R_restore", R_high))
+        t0 = float(control_cfg["t0"])
+        t1 = float(control_cfg["t1"])
+        series = np.where(t < t0, R_high, np.where(t < t1, R_low, R_restore))
+
     else:
         raise ValueError(f"unknown control.schedule: {sched!r}")
 
@@ -211,3 +230,31 @@ def make_R_schedule(control_cfg: dict, t: np.ndarray, n_loops: int) -> np.ndarra
     for i in target:
         R[:, i] = series
     return R
+
+
+def make_b0_schedule(control_cfg: dict, t: np.ndarray, b0_default: float) -> np.ndarray:
+    """Build b0(t) of shape (n_steps,) — the E3 baseline-bias driver (spec E3).
+
+    ``control.b0`` block: ``schedule`` in {constant, ramp, step}. A rising b0
+    tilts every loop toward the hollow branch uniformly. Absent block => constant
+    ``b0_default``.
+    """
+    b0_cfg = control_cfg.get("b0")
+    n = t.shape[0]
+    if b0_cfg is None:
+        return np.full((n,), b0_default)
+
+    sched = b0_cfg.get("schedule", "constant")
+    if sched == "constant":
+        return np.full((n,), float(b0_cfg.get("value", b0_default)))
+    if sched == "ramp":
+        start = float(b0_cfg.get("start", b0_default))
+        rate = float(b0_cfg["rate"])
+        b0_max = float(b0_cfg.get("b0_max", np.inf))
+        return np.minimum(start + rate * t, b0_max)
+    if sched == "step":
+        low = float(b0_cfg.get("low", b0_default))
+        high = float(b0_cfg["high"])
+        t0 = float(b0_cfg["t0"])
+        return np.where(t < t0, low, high)
+    raise ValueError(f"unknown control.b0.schedule: {sched!r}")

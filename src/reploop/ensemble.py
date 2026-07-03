@@ -13,7 +13,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from .model import State, build_params, make_R_schedule
+from .model import State, build_params, make_b0_schedule, make_R_schedule
 from .solvers import integrate
 from .substitution import monitored_aggregate
 
@@ -86,7 +86,9 @@ def simulate(config: dict, seed: int = 0) -> Result:
     """Integrate one realisation; deterministic given (config, seed)."""
     params, n_loops = build_params(config)
     t, dt, n_steps = _time_grid(config)
-    R_t = make_R_schedule(config.get("control", {}), t, n_loops)
+    control = config.get("control", {})
+    R_t = make_R_schedule(control, t, n_loops)
+    b0_t = make_b0_schedule(control, t, params.b0)
     state0 = _init_state(config, params, n_loops)
     method = config["solver"].get("method", "euler_maruyama")
     imex = bool(config["solver"].get("imex", True))
@@ -96,7 +98,8 @@ def simulate(config: dict, seed: int = 0) -> Result:
     else:
         Z = jnp.zeros((n_steps, n_loops))
 
-    traj = integrate(state0, jnp.asarray(R_t), Z, dt, params, method=method, imex=imex)
+    traj = integrate(state0, jnp.asarray(R_t), jnp.asarray(b0_t), Z, dt, params,
+                     method=method, imex=imex)
     x = np.asarray(traj.x)
     O_target = _o_target(config, params, n_loops)
     sub = monitored_aggregate(x, config, O_target, dt)
@@ -119,7 +122,9 @@ def ensemble(config: dict, seeds) -> EnsembleResult:
     seeds = np.asarray(list(seeds), dtype=np.int64)
     params, n_loops = build_params(config)
     t, dt, n_steps = _time_grid(config)
-    R_t = jnp.asarray(make_R_schedule(config.get("control", {}), t, n_loops))
+    control = config.get("control", {})
+    R_t = jnp.asarray(make_R_schedule(control, t, n_loops))
+    b0_t = jnp.asarray(make_b0_schedule(control, t, params.b0))
     state0 = _init_state(config, params, n_loops)
     method = config["solver"].get("method", "euler_maruyama")
     imex = bool(config["solver"].get("imex", True))
@@ -134,7 +139,7 @@ def ensemble(config: dict, seeds) -> EnsembleResult:
                 Z = jax.random.normal(key, (n_steps, n_loops))
             else:
                 Z = jnp.zeros((n_steps, n_loops))
-            return integrate(state0, R_t, Z, dt, params, method=method, imex=imex)
+            return integrate(state0, R_t, b0_t, Z, dt, params, method=method, imex=imex)
 
         return jax.vmap(one)(keys)
 

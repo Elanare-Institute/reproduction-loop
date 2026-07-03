@@ -23,30 +23,30 @@ from jax import lax
 from .model import ModelParams, State, diffusion, drift
 
 
-def em_step_imex(state: State, R, z, dt: float, g: float, params: ModelParams) -> State:
+def em_step_imex(state: State, R, b0, z, dt: float, g: float, params: ModelParams) -> State:
     """Euler–Maruyama on y (additive noise) + semi-implicit IMEX update of x."""
-    d = drift(state, R, params)
+    d = drift(state, R, params, b0=b0)
     y_new = state.y + d.y * dt + g * jnp.sqrt(dt) * z
     ratio = dt / params.eps
     x_new = (state.x + ratio * y_new) / (1.0 + ratio)
     return State(y=y_new, x=x_new)
 
 
-def em_step_explicit(state: State, R, z, dt: float, g: float, params: ModelParams) -> State:
+def em_step_explicit(state: State, R, b0, z, dt: float, g: float, params: ModelParams) -> State:
     """Fully explicit Euler–Maruyama (needs dt < 2*eps for x-stability)."""
-    d = drift(state, R, params)
+    d = drift(state, R, params, b0=b0)
     y_new = state.y + d.y * dt + g * jnp.sqrt(dt) * z
     x_new = state.x + d.x * dt
     return State(y=y_new, x=x_new)
 
 
-def heun_step(state: State, R, z, dt: float, g: float, params: ModelParams) -> State:
+def heun_step(state: State, R, b0, z, dt: float, g: float, params: ModelParams) -> State:
     """Stochastic Heun (predictor–corrector). Additive noise => Ito=Stratonovich,
     so the same Wiener increment is reused in predictor and corrector."""
     dW = jnp.sqrt(dt) * z
-    d1 = drift(state, R, params)
+    d1 = drift(state, R, params, b0=b0)
     pred = State(y=state.y + d1.y * dt + g * dW, x=state.x + d1.x * dt)
-    d2 = drift(pred, R, params)
+    d2 = drift(pred, R, params, b0=b0)
     y_new = state.y + 0.5 * (d1.y + d2.y) * dt + g * dW
     x_new = state.x + 0.5 * (d1.x + d2.x) * dt
     return State(y=y_new, x=x_new)
@@ -62,6 +62,7 @@ _STEPPERS = {
 def integrate(
     state0: State,
     R_t: jnp.ndarray,
+    b0_t: jnp.ndarray,
     Z: jnp.ndarray,
     dt: float,
     params: ModelParams,
@@ -71,9 +72,10 @@ def integrate(
     """Integrate one realisation. Returns the trajectory ``State`` with y, x of
     shape (n_steps, N).
 
-    ``R_t`` is (n_steps, N); ``Z`` is (n_steps, N) standard-normal draws (pass
-    zeros for the deterministic mode). ``method`` selects the stepper; ``imex``
-    only affects the euler_maruyama family.
+    ``R_t`` is (n_steps, N); ``b0_t`` is (n_steps,) baseline-bias per step;
+    ``Z`` is (n_steps, N) standard-normal draws (pass zeros for the deterministic
+    mode). ``method`` selects the stepper; ``imex`` only affects the
+    euler_maruyama family.
     """
     if method == "euler_maruyama" and not imex:
         step = em_step_explicit
@@ -82,11 +84,11 @@ def integrate(
     g = diffusion(params)
 
     def scan_fn(state, inp):
-        R, z = inp
-        new = step(state, R, z, dt, g, params)
+        R, b0, z = inp
+        new = step(state, R, b0, z, dt, g, params)
         return new, new
 
-    _, traj = lax.scan(scan_fn, state0, (R_t, Z))
+    _, traj = lax.scan(scan_fn, state0, (R_t, b0_t, Z))
     return traj
 
 

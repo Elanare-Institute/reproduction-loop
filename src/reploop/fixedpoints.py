@@ -60,9 +60,33 @@ def hollow_root(a: float, b: float) -> float | None:
     return float(stable.min()) if stable.size else None
 
 
+def barrier_root(a: float, b: float) -> float | None:
+    """Unstable middle equilibrium (the potential barrier between the wells).
+
+    Present only in the bistable regime (three real roots). Returns the unstable
+    root (V''<0), or None when monostable. E6 reseeding must push y across this.
+    """
+    eq = equilibria(a, b)
+    if eq.size < 3:
+        return None
+    unstable = eq[~is_stable(eq, a)]
+    return float(unstable[0]) if unstable.size else None
+
+
 def analytic_fold_a(b0: float) -> float:
     """Splitting value a_c at the single saddle-node for fixed bias b0>0."""
     return -((27.0 * b0**2 / 4.0) ** (1.0 / 3.0))
+
+
+def bias_fold_b0(a: float) -> float:
+    """Baseline-bias fold b_c at fixed splitting a<0 (E3 b0-driver reference).
+
+    The living well is annihilated as b0 rises through b_c = sqrt(-4 a^3 / 27).
+    Requires a<0 (bistable regime); returns 0 otherwise.
+    """
+    if a >= 0:
+        return 0.0
+    return float(np.sqrt(-4.0 * a**3 / 27.0))
 
 
 def _a_of_R(R, alpha, R_c):
