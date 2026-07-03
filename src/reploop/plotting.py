@@ -184,7 +184,7 @@ def plot_trigger_asymmetry(names, sizes, speeds, out_path="trigger.png"):
     ax0.set_title("E4 — cascade size by trigger loop")
     speeds_o = [speeds[i] for i in order]
     ax1.bar(nm, speeds_o, color="C0")
-    ax1.set_ylabel("cascade speed (1 / time-to-final)")
+    ax1.set_ylabel("cascade speed (loops tipped / time)")
     ax1.set_title("cascade speed by trigger loop")
     for ax in (ax0, ax1):
         ax.tick_params(axis="x", rotation=20)

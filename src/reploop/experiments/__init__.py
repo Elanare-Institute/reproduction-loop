@@ -17,6 +17,8 @@ def run_experiment(config: dict) -> dict:
         from .e2_detection import run
     elif name == "e3_cascade":
         from .e3 import run
+    elif name == "e4_asymmetry":
+        from .e4 import run
     else:
         raise ValueError(f"unknown experiment: {name!r}")
     return run(config)

@@ -1,0 +1,27 @@
+# E4 — education seed asymmetry (-> R4). Subcritical-safe driver, sever one loop.
+extends: base.yaml
+
+experiment:
+  name: e4_asymmetry
+  R_safe: 1.6          # > single-loop fold (1.324): nothing tips on its own
+  R_sever: 0.6         # severance level for the triggered loop
+  t0: 5.0
+
+model:
+  n_loops: 4
+
+coupling:
+  topology: default4
+  c_seed: 0.30
+  c_peer: 0.10
+
+solver:
+  dt: 0.01
+
+run:
+  t_end: 120.0
+  stochastic: false
+
+fast_overrides:
+  run:
+    t_end: 60.0
