@@ -1,0 +1,45 @@
+# E2 — detection contrast (-> R2, HEADLINE). Single loop, R ramped slowly toward
+# the fold under noise, ensemble. EWS on y, x, O; expect CSD on y,x, masked on O.
+extends: base.yaml
+
+experiment:
+  name: e2_detection
+
+solver:
+  dt: 0.01
+  imex: true
+
+control:
+  schedule: ramp
+  R_start: 2.0
+  rate: 0.004        # R: 2.0 -> ~0.8 over t_end; crosses the fold mid-run
+  R_min: 0.6
+
+run:
+  t_end: 300.0
+  stochastic: true
+
+ensemble:
+  n_seeds: 200
+
+ews:
+  window: 300
+  step: 10
+  detrend: gaussian
+  bandwidth: null
+  indicators: [variance, ac1]
+  n_surrogates: 200
+  surrogate: ar1
+  cutoff_fraction: 0.9
+
+fast_overrides:
+  ensemble:
+    n_seeds: 12
+  run:
+    t_end: 120.0
+  control:
+    rate: 0.01
+  ews:
+    window: 120
+    step: 8
+    n_surrogates: 40

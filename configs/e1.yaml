@@ -1,0 +1,21 @@
+# E1 — single-loop calibration & collapse fold (-> R1). Deterministic.
+extends: base.yaml
+
+experiment:
+  name: e1_hysteresis
+  dynamic_ramp: true
+
+run:
+  t_end: 200.0
+  stochastic: false
+
+sweep:
+  R_min: 0.5
+  R_max: 3.0
+  n_points: 400
+
+fast_overrides:
+  sweep:
+    n_points: 60
+  run:
+    t_end: 20.0

@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the companion paper."
+title: "reploop: Reproduction-Loop Simulation Suite"
+authors:
+  - family-names: "Sophia"
+    given-names: "Franny Philos"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/REPLACE-ME/reproduction-loop"
+abstract: >
+  Reproducible simulation suite for the paper "The Reproduction Loop: Social and
+  Economic Stocks as Dissipative Steady States". Instantiates a coupled fast-slow
+  cusp model of reproduction loops and demonstrates: (R1) hysteresis with distinct
+  maintain/restart folds, and (R2) critical slowing down that appears in the carrier
+  state y and domestic output x but is masked in the substitution-propped monitored
+  aggregate O = x + M.
+preferred-citation:
+  type: article
+  title: "The Reproduction Loop: Social and Economic Stocks as Dissipative Steady States"
+  authors:
+    - family-names: "Sophia"
+      given-names: "Franny Philos"
+  journal: "Journal of Economic Dynamics and Control"
+  year: 2026
+  notes: "Companion software; archive released version to Zenodo and cite the minted DOI."

@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reploop"
+version = "0.1.0"
+description = "Reproduction-Loop simulation suite: cusp bistability, critical slowing down, and the false-negative monitored aggregate."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Franny Philos Sophia" }]
+keywords = ["dynamical-systems", "critical-slowing-down", "early-warning-signals", "cusp-catastrophe", "SDE"]
+
+dependencies = [
+    "jax[cpu]==0.4.35",
+    "numpy==2.1.3",
+    "scipy==1.14.1",
+    "matplotlib==3.9.2",
+    "pandas==2.2.3",
+    "pyarrow==18.0.0",
+    "pyyaml==6.0.2",
+    "joblib==1.4.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3",
+    "pytest-cov==6.0.0",
+]
+
+[project.scripts]
+reploop = "reploop.run:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reploop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["slow: end-to-end regression (ensemble + surrogates)"]

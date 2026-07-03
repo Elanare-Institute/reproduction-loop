@@ -1,0 +1,29 @@
+# Results (large artifacts) — reproducible from (config, seed, commit)
+results/
+!results/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.uv/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# JAX / cache
+.jax_cache/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

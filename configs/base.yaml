@@ -1,0 +1,52 @@
+# Base configuration — all defaults live here (spec §1.6). Per-experiment YAMLs
+# `extends: base.yaml` and override only what they change. STARTING values;
+# fold locations (R_minus) are OUTPUTS of E1, not inputs.
+
+model:
+  n_loops: 1
+  tau: 1.0          # slow-carrier timescale
+  eps: 0.02         # fast-activity timescale (eps << 1)
+  alpha: 2.0        # splitting gain: a = -alpha (R - R_c)
+  R_c: 1.0          # reference reproduction ratio
+  b0: 0.20          # baseline decay bias toward the hollow branch
+  sigma_y: 0.03     # carrier noise amplitude
+  y_star: null      # living-branch target; computed if null (never hardcode)
+
+coupling:
+  topology: single  # single | default4 | custom
+  c_seed: 0.30
+  c_peer: 0.10
+  matrix: null
+
+substitution:
+  enabled: true
+  M_max: 1.0e6      # effectively uncapped by default
+  tau_M: 0.0        # 0 => instant; >0 => low-pass with this time constant
+  O_target: null    # defaults to the living-branch value of x (= y_star)
+  weights: null     # equal weights if null
+
+solver:
+  method: euler_maruyama   # euler_maruyama | euler_maruyama_explicit | heun
+  dt: 1.0e-3
+  imex: true               # semi-implicit fast-variable update
+
+control:
+  schedule: constant       # constant | ramp | ramp_updown | step
+  R: 1.5
+
+run:
+  t_end: 100.0
+  stochastic: true
+
+ensemble:
+  n_seeds: 200
+
+ews:
+  window: 400              # rolling-window length (samples)
+  step: 20
+  detrend: gaussian        # gaussian | first_diff | none
+  bandwidth: null          # gaussian sigma in samples (null => len/20)
+  indicators: [variance, ac1]
+  n_surrogates: 500
+  surrogate: ar1           # ar1 | phase
+  cutoff_fraction: 0.9     # analyse up to this fraction of the fold-crossing time
