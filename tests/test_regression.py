@@ -39,3 +39,30 @@ def test_e2_detection_contrast_headline():
     assert tau["O"]["variance"]["tau"] < tau["y"]["variance"]["tau"]
     # switching substitution off restores the signal on O.
     assert summary["control_substitution_off"]["O_variance_tau"] > 0.2
+
+
+@pytest.mark.slow
+def test_e3_cascade_golden():
+    from reploop.experiments.e3 import run
+
+    cfg = load_config(f"{CONFIGS}/e3.yaml", fast=True)
+    s = run(cfg)
+    # coupled system collapses at a milder driver than the single loop ...
+    assert s["aggregate_milder_than_single"] is True
+    assert s["aggregate_threshold"]["median"] > s["single_loop_threshold"]
+    # ... the ratchet holds (no recovery after the driver is restored) ...
+    assert s["ratchet"]["all_hollow_after_restore"] is True
+    # ... and there is a finite point of no return.
+    assert s["point_of_no_return"]["critical_k"] is not None
+
+
+@pytest.mark.slow
+def test_e4_education_widest_golden():
+    from reploop.experiments.e4 import run
+
+    cfg = load_config(f"{CONFIGS}/e4.yaml", fast=True)
+    s = run(cfg)
+    sizes = s["cascade_size"]
+    assert s["widest_trigger"] == "education"
+    assert sizes["education"] == 4  # collapses the whole network
+    assert all(sizes[p] == 1 for p in ("people", "food", "work"))  # peers isolated
