@@ -1,0 +1,28 @@
+# E6 — reseeding vs R-restoration + restart cost (-> R5). Single loop.
+extends: base.yaml
+
+experiment:
+  name: e6_reseeding
+  R_op: 2.0            # restoration level (> R_c); bistable regime
+  seed_margin: 0.3     # how far across the barrier to inject (fraction to living)
+  y0_min: 1.0e-4       # smallest seed for the restart-cost scaling
+  n_seed_points: 15
+
+model:
+  n_loops: 1
+
+coupling:
+  topology: single
+
+solver:
+  dt: 0.005
+
+run:
+  t_end: 60.0
+  stochastic: false
+
+fast_overrides:
+  run:
+    t_end: 40.0
+  experiment:
+    n_seed_points: 8
