@@ -14,9 +14,17 @@ A coupled fast–slow **cusp** model of reproduction loops that demonstrates:
   monitored aggregate `O = x + M` (substitution props it). `O` is a guaranteed
   false-negative early-warning instrument; the reproduction ratio `R` (≡ `y`) is
   the correct observable.
-
-Coupled-network results (R3 cascade, R4 education-seed asymmetry), robustness
-sweeps (R5), and seed recursion (R6) are scaffolded for the next build pass.
+- **R3 — coupled cascade.** In a network sharing the carrier bias, tipping one
+  loop pushes neighbours past their folds; the aggregate collapses at a **milder**
+  driver than any isolated loop. The collapse is a **one-way ratchet** (restoring
+  the driver does not recover it) with a measurable **point of no return**.
+- **R4 — education seed asymmetry.** Education has the highest out-degree (it
+  seeds every other loop); severing it triggers the **widest and fastest**
+  cascade — a network-position effect, confirmed by topology controls in E5.
+- **R5 — reseeding & restart cost.** Restoring `R` never recovers a hollow loop;
+  recovery needs **reseeding** (injecting carriers across the barrier). The
+  restart transit time scales as `t* ∝ ln(y*/y0)` — gain `R` and seed `y0` are
+  independent axes.
 
 ## Install (uv)
 
@@ -30,7 +38,11 @@ make install          # uv venv --python 3.11 + uv pip install -e ".[dev]"
 | --- | --- | --- |
 | R1 (E1) | `make fig1` | `results/e1_hysteresis/<hash>/e1_hysteresis.png` + `stats.json` |
 | R2 (E2) | `make fig2` | `results/e2_detection/<hash>/e2_detection.png` + `stats.json`, `ews_table.csv` |
-| smoke   | `make fig2 FAST=1` | fast end-to-end (seconds), CI-equivalent |
+| R3 (E3) | `make fig3` | `results/e3_cascade/<hash>/` cascade + point-of-no-return figures + `stats.json` |
+| R4 (E4) | `make fig4` | `results/e4_asymmetry/<hash>/e4_trigger_asymmetry.png` + `e4_table.csv` |
+| E5      | `make fig5` | `results/e5_robustness/<hash>/e5_region.png` + `e5_grid.csv` |
+| R5 (E6) | `make fig6` | `results/e6_reseeding/<hash>/` reseeding + restart-cost figures + `stats.json` |
+| smoke   | `make smoke` (or `FAST=1` on any fig) | fast end-to-end (seconds), CI-equivalent |
 | tests   | `make test` | unit + property + regression |
 
 Each run writes the resolved config, the git commit hash, the seed(s), raw

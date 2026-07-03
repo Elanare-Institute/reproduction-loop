@@ -62,6 +62,42 @@ classic two-fold cusp hysteresis, which would require `R` to sweep the bias `b`.
 E1 therefore reports `R_−` and the open (non-closing) sweep. R2/E2 needs only a
 single fold and is unaffected.
 
+## Coupled network — one-way ratchet (E3/E4/E5)
+
+The bias coupling `b_i = b0 + Σ_j C_ij max(0, y*_j − y_j)` makes a collapsed
+neighbour (`y_j < y*_j`) raise loop i's decay bias, pushing it toward its fold.
+Because collapse is irreversible, a fallen loop's deficit **persists**, so the
+cascade is a **one-way ratchet**: restoring the common driver does not recover the
+network. Consequences and observables (all computed, never hand-set):
+
+- **Aggregate collapse threshold** — the common-driver value (R or b0) at which
+  the *system* collapses. It is **milder** than the single-loop fold `R_-`
+  (or bias fold `b_c = √(−4a³/27)`): coupling lets one tip drag the rest over
+  before each individually reaches its own fold.
+- **Point of no return** — the critical number of force-severed loops beyond
+  which the remainder collapse regardless of the driver.
+- **Education seed asymmetry** — education has the highest out-degree
+  (`C[i,edu]=c_seed` for all i), so severing it produces the widest/fastest
+  cascade. This is a **network-position** effect: every loop has identical
+  per-loop dynamics; only its position in `C` differs (E5 topology controls
+  `all_to_all` / `chain` / `edu_not_central` neutralise or reverse the asymmetry).
+
+## Baseline-bias driver `b0(t)` (E3 driver-b)
+
+Besides ramping R, E3 supports ramping the baseline bias `b0` uniformly (a
+`control.b0` schedule threaded through the integrator as `b0_t`). A rising `b0`
+tilts every loop toward the hollow branch; the single-loop reference is the bias
+fold `b_c` above.
+
+## Reseeding & restart cost (E6)
+
+Restoring `R > R_c` on a hollow loop does **not** recover it (irreversibility).
+Recovery requires **reseeding**: injecting carriers `y0` across the unstable
+barrier `y_barrier` (the middle root). The restart transit time follows the
+seed-recursion map `y_{n+1} = R y_n`, giving `t* = ln(y*/y0)/ln R ∝ ln(y*/y0)` —
+so gain `R` and seed `y0` are independent axes and a tiny seed makes restart long
+even at high gain.
+
 ## Default parameters (STARTING values — calibrate in E1)
 
 `τ=1.0, ε=0.02, α=2.0, R_c=1.0, b₀=0.20, σ_y=0.03, dt=1e-3`, `M_max` large,

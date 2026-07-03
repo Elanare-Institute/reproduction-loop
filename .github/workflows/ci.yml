@@ -28,3 +28,6 @@ jobs:
 
       - name: Fast E2 smoke
         run: .venv/bin/python -m reploop.run --config configs/e2.yaml --fast
+
+      - name: Fast E3 cascade smoke
+        run: .venv/bin/python -m reploop.run --config configs/e3.yaml --fast
